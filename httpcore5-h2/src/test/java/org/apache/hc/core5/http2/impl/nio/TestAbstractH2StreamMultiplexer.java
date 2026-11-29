@@ -28,11 +28,13 @@
 package org.apache.hc.core5.http2.impl.nio;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 
 import org.apache.hc.core5.http.config.CharCodingConfig;
 import org.apache.hc.core5.http.impl.BasicHttpConnectionMetrics;
 import org.apache.hc.core5.http.nio.AsyncPushConsumer;
+import org.apache.hc.core5.http.nio.AsyncServerExchangeHandler;
 import org.apache.hc.core5.http.nio.HandlerFactory;
 import org.apache.hc.core5.http.nio.command.ExecutableCommand;
 import org.apache.hc.core5.http.protocol.HttpProcessor;
@@ -45,6 +47,7 @@ import org.apache.hc.core5.http2.frame.FrameFactory;
 import org.apache.hc.core5.http2.frame.FrameType;
 import org.apache.hc.core5.http2.frame.RawFrame;
 import org.apache.hc.core5.http2.frame.StreamIdGenerator;
+import org.apache.hc.core5.http2.hpack.HPackDecoder;
 import org.apache.hc.core5.reactor.ProtocolIOSession;
 import org.junit.Assert;
 import org.junit.Before;
@@ -228,6 +231,43 @@ public class TestAbstractH2StreamMultiplexer {
                 Mockito.same(streamMultiplexer),
                 Mockito.eq(1),
                 Mockito.<RawFrame>any());
+    }
+
+    @Test
+    public void testHPackDecoderUsesConfiguredMaxHeaderListSizeImmediately() throws Exception {
+        final int maxHeaderListSize = 128;
+
+        final H2Config h2Config = H2Config.custom()
+                .setMaxHeaderListSize(maxHeaderListSize)
+                .build();
+
+        final ProtocolIOSession ioSession = Mockito.mock(ProtocolIOSession.class);
+        final HttpProcessor httpProcessor = Mockito.mock(HttpProcessor.class);
+        @SuppressWarnings("unchecked")
+        final HandlerFactory<AsyncServerExchangeHandler> handlerFactory = Mockito.mock(HandlerFactory.class);
+
+        final ServerH2StreamMultiplexer multiplexer = new ServerH2StreamMultiplexer(
+                ioSession,
+                httpProcessor,
+                handlerFactory,
+                CharCodingConfig.DEFAULT,
+                h2Config);
+
+        final HPackDecoder hPackDecoder = getHPackDecoder(multiplexer);
+
+        Assert.assertEquals(maxHeaderListSize, getMaxListSize(hPackDecoder));
+    }
+
+    private static HPackDecoder getHPackDecoder(final AbstractH2StreamMultiplexer multiplexer) throws Exception {
+        final Field field = AbstractH2StreamMultiplexer.class.getDeclaredField("hPackDecoder");
+        field.setAccessible(true);
+        return (HPackDecoder) field.get(multiplexer);
+    }
+
+    private static int getMaxListSize(final HPackDecoder hPackDecoder) throws Exception {
+        final Field field = HPackDecoder.class.getDeclaredField("maxListSize");
+        field.setAccessible(true);
+        return field.getInt(hPackDecoder);
     }
 
 }
