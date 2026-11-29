@@ -136,8 +136,8 @@ public class Http1Config {
             this.bufferSize = -1;
             this.chunkSizeHint = -1;
             this.waitForContinueTimeout = Timeout.ofSeconds(3);
-            this.maxLineLength = -1;
-            this.maxHeaderCount = -1;
+            this.maxLineLength = 8192;
+            this.maxHeaderCount = 100;
             this.maxEmptyLineCount = 10;
             this.initialWindowSize = -1;
         }
