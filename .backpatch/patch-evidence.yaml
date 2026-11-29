@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 5.1.5.1-backpatch-00001
+release: 5.1.5.1-backpatch-00002
 baseline: v5.1.5+backpatch.baseline
 fixes:
   - cve: CVE-2026-54399
@@ -10,12 +10,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.apache.httpcomponents.core5:httpcore5
-    note: New in this release; ported onto 5.1.5; fixed at 5.1.5.1-backpatch-00001 (backpatch-httpcomponents-core@3460431).
+    note: Carried from 5.1.5.1-backpatch-00001; ported onto 5.1.5; fixed at 5.1.5.1-backpatch-00001 (backpatch-httpcomponents-core@3460431).
+  - cve: CVE-2026-54428
+    upstream_fix_url: https://github.com/apache/httpcomponents-core/commit/1ea1239bbbe3442a8382a87279c0a8119a7e358e
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-54428
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-httpcomponents-core/commit/eacc089
+    basis: adapted
+    artifacts:
+      - org.apache.httpcomponents.core5:httpcore5-h2
+    note: New in this release; ported onto 5.1.5; fixed at 5.1.5.1-backpatch-00002 (backpatch-httpcomponents-core@eacc089).
 tests:
-  commit: 3460431ca6b78ec9f1e22d488dd17297403aa7c1
+  commit: eacc0898c3a3705eddd64e846709309719eed35d
   command: mvn -B -T1 -pl httpcore5,httpcore5-h2 -am -Dmaven.test.failure.ignore=true clean test
   runtime: openjdk version 1.8.0_382 (Zulu) for Maven and the tests, Apache Maven 3.9.16; main and test classes compiled by Zulu 7u352's javac (javac 1.7.0_352)
-  report: httpcore5-5.1.5.1-backpatch-00001-tests.zip
-  report_sha256: 8a224536a694349f4d45aaefa0bda778f7bb087a09de7d2f0dee6e3db13ae8dc
+  report: httpcore5-h2-5.1.5.1-backpatch-00002-tests.zip
+  report_sha256: 842981568450fe86450793cfb9d672238aeb9d76da6916b30dab950b50c34455
   result: pass
-  note: 1149 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Classes compiled with Zulu 7u352's javac at the pom's source and target 1.7, the compiler that reproduces Central's baseline jar byte for byte; Maven and the tests run on Zulu 8.
+  note: 1150 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Classes compiled with Zulu 7u352's javac at the pom's source and target 1.7, the compiler that reproduces Central's baseline jar byte for byte; Maven and the tests run on Zulu 8.
